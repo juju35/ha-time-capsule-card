@@ -32,6 +32,10 @@ Seal family photos and messages until a chosen date, with a countdown to the ope
 - **90 px illustrated day/night SVG header** with light/dark theme support
 - **22 languages** with English inline and 21 lazy-loaded translation bundles
 
+## Prerequisites
+
+- Home Assistant 2024.1.0 or newer.
+
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
@@ -72,6 +76,10 @@ illustration_theme: auto # auto | day | night
 | Vault | Timeline | Memories | Mini |
 | --- | --- | --- | --- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/vault-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/vault.png" alt="Time Capsule vault" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/timeline-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/timeline.png" alt="Time Capsule timeline" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/memories-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/memories.png" alt="Time Capsule memories" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/mini-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/mini.png" alt="Time Capsule mini" width="200"></picture> |
+
+## How it works
+
+Countdown calculations are bucketed to the minute and refreshed via a single cleared timer when mounted. Capsules can be unlocked once their opening date is reached. Unchanged `hass` updates are skipped before redrawing.
 
 ## Development
 
