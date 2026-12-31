@@ -5,7 +5,7 @@ import { STRINGS } from "./i18n/strings.js";
 
 export const tcWords = (h) => STRINGS[h?.language] || STRINGS[h?.language?.split("-")[0]] || STRINGS.en;
 
-const esc = (v) =>
+export const esc = (v) =>
   String(v ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -34,14 +34,9 @@ export class TimeCapsuleCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._uid = `tc${++uidSeq}`;
     this._content = null;
+    this._hassSig = null;
     this._unlocked = new Set();
     this.open = false;
-    this._onOutside = (ev) => {
-      if (this.open && !ev.composedPath().includes(this)) {
-        this.open = false;
-        this._render();
-      }
-    };
   }
 
   setConfig(config) {
@@ -53,6 +48,11 @@ export class TimeCapsuleCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (!this._config) return;
+    const ids = [];
+    const sig = [hass?.language, Boolean(hass?.themes?.darkMode), ...ids.map((id) => hass?.states?.[id])];
+    if (this._hassSig && sig.length === this._hassSig.length && sig.every((v, i) => v === this._hassSig[i])) return;
+    this._hassSig = sig;
     this._render();
   }
 
@@ -65,12 +65,13 @@ export class TimeCapsuleCard extends HTMLElement {
   }
 
   connectedCallback() {
-    document.addEventListener("click", this._onOutside);
+    this._timer = setInterval(() => this._render(), 60_000);
     this._render();
   }
 
   disconnectedCallback() {
-    document.removeEventListener("click", this._onOutside);
+    clearInterval(this._timer);
+    this._timer = null;
   }
 
   _fill(className, html) {
@@ -152,7 +153,7 @@ export class TimeCapsuleCard extends HTMLElement {
     const hass = this._hass || { language: "en", states: {}, themes: { darkMode: false } };
     const dark = Boolean(hass.themes?.darkMode);
     const night = cfg.illustration_theme === "auto" ? dark : cfg.illustration_theme === "night";
-    const items = cfg.capsules.map((c) => capsuleStatus(c, Date.now(), this._unlocked));
+    const items = cfg.capsules.map((c) => capsuleStatus(c, Math.floor(Date.now() / 60_000) * 60_000, this._unlocked));
     const readyCount = items.filter((c) => c.ready && !c.isOpened).length;
     const tone = readyCount > 0 ? "amber" : items.some((c) => c.isOpened) ? "ok" : "idle";
 

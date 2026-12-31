@@ -1,4 +1,4 @@
-import { tcWords } from "./card.js";
+import { esc, tcWords } from "./card.js";
 import { normalizeConfig } from "./model.js";
 
 export class TimeCapsuleCardEditor extends HTMLElement {
@@ -15,7 +15,7 @@ export class TimeCapsuleCardEditor extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    this._render();
+    if (this._lastLang !== hass?.language) this._render();
   }
 
   _emit(patch) {
@@ -24,6 +24,7 @@ export class TimeCapsuleCardEditor extends HTMLElement {
   }
 
   _render() {
+    this._lastLang = this._hass?.language;
     const w = tcWords(this._hass);
     const c = this._config || {};
     this.shadowRoot.innerHTML = `<style>
@@ -31,7 +32,7 @@ export class TimeCapsuleCardEditor extends HTMLElement {
       label{display:flex;justify-content:space-between;align-items:center;gap:12px}
       input,select{padding:5px 8px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:transparent;color:inherit}
     </style><div class="ed">
-      <label><span>${w.ed_title}</span><input id="title" value="${c.title || ""}"></label>
+      <label><span>${w.ed_title}</span><input id="title" value="${esc(c.title || "")}"></label>
       <label><span>${w.ed_layout}</span><select id="layout">
         <option value="vault" ${c.layout === "vault" ? "selected" : ""}>${w.layout_vault}</option>
         <option value="timeline" ${c.layout === "timeline" ? "selected" : ""}>${w.layout_timeline}</option>

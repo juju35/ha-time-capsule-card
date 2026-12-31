@@ -12,7 +12,7 @@ export const svgPath = (d, size = 18) =>
 export function zoomButton(open, t) {
   const icon = open ? TC_ICONS.collapse : TC_ICONS.expand;
   const label = t(open ? "zoom_out" : "zoom_in");
-  return `<button class="zoom" type="button" title="${label}" aria-label="${label}">${svgPath(icon, 15)}</button>`;
+  return `<button class="zoom" type="button" title="${label}" aria-label="${label}" aria-expanded="${open}">${svgPath(icon, 15)}</button>`;
 }
 
 export function capsuleScene({ layout, night, uid }) {
