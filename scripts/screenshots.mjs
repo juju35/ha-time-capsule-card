@@ -2,11 +2,33 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
+// The example of the README, with the states of its entities.
 const MOCK_CFG = {
-  capsules: [
-    { id: "c1", title: "Summer Trip", sealed_at: "2026-06-01", open_at: "2027-06-01", photos: 24, messages: 6, note: "Lake trip" },
-    { id: "c2", title: "Graduation", sealed_at: "2025-09-01", open_at: "2026-09-01", photos: 12, messages: 4, note: "Letters" },
-  ],
+  "todo_entity": "todo.capsules",
+  "capsules": [
+    {
+      "title": "Summer Trip",
+      "sealed_at": "2026-06-01",
+      "open_at": "2027-06-01",
+      "photos": 24,
+      "messages": 6,
+      "note": "Lake trip"
+    },
+    {
+      "title": "Graduation",
+      "sealed_at": "2025-09-01",
+      "open_at": "2026-09-01",
+      "photos": 12,
+      "messages": 4,
+      "note": "Letters"
+    }
+  ]
+};
+const MOCK_STATES = {
+  "todo.capsules": {
+    "state": "0",
+    "attributes": {}
+  }
 };
 
 mkdirSync("screenshots", { recursive: true });
@@ -31,6 +53,8 @@ try {
     });
   });
 
+  // The captures do not follow the calendar.
+  await page.clock.setFixedTime(new Date("2027-01-02T10:00:00"));
   await page.goto("https://capsule.test/");
   await page.evaluate(() => {
     customElements.define(
@@ -55,14 +79,25 @@ try {
   for (const [name, tag, config] of shots) {
     for (const dark of [false, true]) {
       await page.evaluate(
-        async ({ tag, config, dark }) => {
+        async ({ tag, config, dark, states }) => {
           document.body.style.setProperty("--bg", dark ? "#11151b" : "#eef1f5");
           document.body.style.setProperty("--card-background-color", dark ? "#1c2128" : "#ffffff");
           document.body.style.setProperty("--primary-text-color", dark ? "#e6ebf2" : "#1c222b");
           document.body.style.setProperty("--secondary-text-color", dark ? "#9aa6b5" : "#5a6577");
           const el = document.createElement(tag);
           el.setConfig(config);
-          el.hass = { language: "en", states: {}, themes: { darkMode: dark } };
+          const hass = {
+            language: "en",
+            states,
+            themes: { darkMode: dark },
+            connection: {
+              subscribeMessage: async (changed) => {
+                changed({ items: [] });
+                return () => {};
+              },
+            },
+          };
+          el.hass = hass;
           document.getElementById("root").replaceChildren(el);
           await new Promise((r) => setTimeout(r, 80));
           const freeze = (root) => {
@@ -74,7 +109,7 @@ try {
           };
           freeze(document);
         },
-        { tag, config, dark },
+        { tag, config, dark, states: MOCK_STATES },
       );
 
       const out = `screenshots/${name}${dark ? "-dark" : ""}.png`;
