@@ -10,7 +10,6 @@ export const esc = (v) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const REDUCED = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const FOUND_TTL = 5000;
 const PLURALS = ["zero", "two", "few", "many", "other"];
 let uidSeq = 0;
@@ -171,10 +170,6 @@ export class CardBase extends HTMLElement {
       return;
     }
     this._act?.(ev.target);
-  }
-
-  get _animate() {
-    return this._config.animations !== false && !REDUCED?.matches;
   }
 
   _t(key, vars) {

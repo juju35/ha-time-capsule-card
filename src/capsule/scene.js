@@ -24,12 +24,13 @@ const drawCapsule = ({ night, left, ready, year }) => {
     rect(-27, -14.6, 4, 29.2, "#c9952f") + rect(23, -14.6, 4, 29.2, "#c9952f") + times(5, (i) => disc(-25, -11 +
     i * 5.5, 0.7, "#8a6318") + disc(25, -11 + i * 5.5, 0.7, "#8a6318")) + rect(-20, -9, 40, 18, "#2b3a45", 3) +
     rect(-20, -9, 40, 18, "none", 3, 'stroke="#c9952f" stroke-width="1"') + shape("M45-6h6v12h-6Z", "#6c7d89") +
-    disc(-36, 0, 3, "#6c7d89") + line("M-38 0h4M-36-2v4", "#c9d5dc", 0.7);
+    disc(-36, 0, 3, "#6c7d89") + line("M-38 0h4M-36-2v4", "#c9d5dc", 0.7) +
+    (left && !ready ? `<clipPath id="@capsule"><rect x="-45" y="-14" width="90" height="28" rx="13"/></clipPath><g clip-path="url(#@capsule)"><g class="glint">${shape("M-8-16H4L-6 16H-18Z", "#ffffff", 'opacity=".7"') + shape("M9-16H12L2 16H-1Z", "#ffffff", 'opacity=".6"')}</g></g>` : "");
   const spade = line("M0 0L-7-32", "#a8713f", 2) + line("M-11-32L-3.4-33.6", "#7a5638", 2.2) + shape("M-3.6 0.6L3.6-1L5 9Q2.6 13.4.6 13.6Q-3 12-3 9Z", "#8f9aa3") +
     line("M0 0L1 11", "#c9d5dc", 0.8);
   const plate = ready
-    ? rect(380.6, 66.4, 10.8, 7.6, "#ffd76a", 1.4) + line("M383 66.4V63.6A3 3 0 0 1 388.8 62.6", "#ffd76a", 1.6) +
-      disc(386, 70, 1.2, "#2b3a45")
+    ? `<g class="rays">${line(times(8, (i) => { const x = Math.cos(i * 0.785), y = Math.sin(i * 0.785); return `M${(386 + x * 9).toFixed(1)} ${(67.6 + y * 7).toFixed(1)}L${(386 + x * 15).toFixed(1)} ${(67.6 + y * 8.6).toFixed(1)}`; }), "#ffd76a", 1)}</g><g class="lock">` + rect(380.6, 66.4, 10.8, 7.6, "#ffd76a", 1.4) + line("M383 66.4V63.6A3 3 0 0 1 388.8 62.6", "#ffd76a", 1.6) +
+      disc(386, 70, 1.2, "#2b3a45") + "</g>"
     : left ? text(386, 70.6, Math.min(10, 60 / left.length), "#ffd76a", left) : line("M380 67H392", "#ffd76a", 1.8);
   return {
     sky: ["#f6dfae", "#fbeed4"],

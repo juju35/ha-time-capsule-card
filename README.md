@@ -124,6 +124,7 @@ capsules:
 | `todo_entity` | both | — | The to-do list that keeps what is opened. Without it, no **Open** button |
 | `capsules` | both | — | **YAML only.** The capsules (see below) |
 | `illustration` | both | `true` | The illustrated header; `false` for a classic header with a round icon |
+| `animations` | both | `true` | A glint runs along the capsule while it waits, and its padlock rattles and shines once it can be opened. `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | `auto` (night with a dark theme, day with a light theme), `day` or `night` |
 | `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it) |
 
@@ -140,6 +141,20 @@ capsules:
 | `opened` | `false` | Already opened, whatever the to-do list says |
 
 ## Screenshots
+
+### Animations
+
+A glint runs along the capsule while it waits:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/waiting.gif" alt="a glint runs along the capsule while it waits, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/waiting-dark.gif" alt="a glint runs along the capsule while it waits, dark" width="380"> |
+
+The padlock rattles once a capsule can be opened:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/ready.gif" alt="the padlock rattles once a capsule can be opened, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/ready-dark.gif" alt="the padlock rattles once a capsule can be opened, dark" width="380"> |
 
 ### Time Capsule
 

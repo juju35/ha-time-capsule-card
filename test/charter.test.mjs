@@ -62,3 +62,11 @@ test("the scene is never enlarged: on a wide card, its background goes on to the
   assert.match(mod.TC_CSS, /\.banner \.scene \{[^}]*width: max\(100%, 520px\)/);
   assert.equal(distCode.includes("xMaxYMax slice"), false);
 });
+
+test("a glint while the capsule waits, a rattling padlock once it is ready", () => {
+  const scene = (state) => capsuleScene({ night: false, uid: "t1", ...state });
+  const waiting = scene({ left: "149d", ready: false, year: "2027" });
+  const ready = scene({ left: "", ready: true, year: "2027" });
+  assert.ok(waiting.includes('class="glint"') && !waiting.includes('class="lock"'));
+  assert.ok(ready.includes('class="lock"') && !ready.includes('class="glint"'));
+});

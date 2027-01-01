@@ -3,6 +3,7 @@ import { words } from "./base.js";
 const EDITOR_DEFAULTS = {
   layout: "vault",
   illustration: true,
+  animations: true,
   illustration_theme: "auto",
   zoom: true,
 };
@@ -52,6 +53,7 @@ export class TimeCapsuleCardEditor extends HTMLElement {
       select("layout", ["vault", "timeline", "memories"], "layout_"),
       { name: "todo_entity", selector: { entity: { domain: "todo" } } },
       { name: "illustration", selector: { boolean: {} } },
+      { name: "animations", selector: { boolean: {} } },
       select("illustration_theme", ["auto", "day", "night"], "theme_"),
       ...(this.mini ? [{ name: "zoom", selector: { boolean: {} } }] : []),
     ];

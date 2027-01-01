@@ -12,6 +12,7 @@ export default {
   "zoom_out": "Назад към компактния изглед",
   "ed_title": "Заглавие",
   "ed_layout": "Оформление",
+  "ed_animations": "Анимации",
   "ed_illustration": "Покажи илюстрация",
   "ed_illustration_theme": "Тема на илюстрацията",
   "ed_zoom": "Бутон за подробности",
