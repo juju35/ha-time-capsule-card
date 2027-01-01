@@ -22,12 +22,16 @@ ha-card { display: block; overflow: hidden; position: relative; container: tccar
 
 .banner { position: relative; height: 90px; overflow: hidden; display: flex; align-items: center; padding: 0 12px; gap: 10px; }
 .banner .scene { position: absolute; inset: 0; width: 100%; height: 90px; display: block; pointer-events: none; }
+/* On a narrow card, what stands at the left of the scene would pass under the title. */
+@container tccard (max-width: 480px) {
+  .scene .wide { display: none; }
+}
 .banner .scrim {
   position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.76) 44%, rgba(255,255,255,0) 68%);
+  background: linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.8) 38%, rgba(255,255,255,0) 62%);
 }
 .banner.night .scrim {
-  background: linear-gradient(90deg, rgba(28,33,40,.95) 0%, rgba(28,33,40,.76) 44%, rgba(28,33,40,0) 68%);
+  background: linear-gradient(90deg, rgba(28,33,40,.95) 0%, rgba(28,33,40,.8) 38%, rgba(28,33,40,0) 62%);
 }
 .banner.plain { height: auto; padding: 12px; }
 .banner.plain .scrim { display: none; }

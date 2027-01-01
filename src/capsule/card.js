@@ -113,6 +113,8 @@ export class TimeCapsuleCard extends CardBase {
     const dark = Boolean(hass.themes?.darkMode);
     const night = cfg.illustration_theme === "auto" ? dark : cfg.illustration_theme === "night";
     const items = cfg.capsules.map((c) => capsuleStatus(c, Math.floor(Date.now() / 60_000) * 60_000, this._done.names()));
+    // The one the scene tells about: the next to open.
+    const next = items.filter((c) => c.openAt && !c.isOpened).sort((a, b) => a.openAt - b.openAt)[0];
     const readyCount = items.filter((c) => c.ready && !c.isOpened).length;
     const tone = readyCount > 0 ? "amber" : items.some((c) => c.isOpened) ? "ok" : "idle";
 
@@ -121,7 +123,7 @@ export class TimeCapsuleCard extends CardBase {
     const pillTxt = readyCount > 0 ? `${readyCount} ${this._t("ready")}` : `${items.length}`;
 
     const header = `<header class="banner${night ? " night" : ""}${cfg.illustration ? "" : " plain"} tone-${tone}">
-      ${cfg.illustration ? `${capsuleScene({ layout: cfg.layout, night, uid: this._uid })}<div class="scrim"></div>` : ""}
+      ${cfg.illustration ? `${capsuleScene({ night, uid: this._uid, left: next ? this._left(next).split(next.days ? " " : "\n")[0] : "", ready: readyCount > 0, year: String(next?.openAt?.getFullYear() ?? "") })}<div class="scrim"></div>` : ""}
       <div class="head">
         <div class="badge">${svgPath(TC_ICONS.lock)}</div>
         <div class="titles">

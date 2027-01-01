@@ -28,6 +28,7 @@ Seal family photos and messages until a chosen date, with a countdown to the ope
 
 - **The note stays hidden** until the capsule is opened
 - **Opened in one tap** once the date has come, kept in a to-do list of Home Assistant
+- The illustrated header shows the next capsule to open: the time left, an open padlock once it is ready, and its year
 - Visual editor for both cards
 - Light and dark themes
 - 22 languages, those of Home Assistant; English is used for the others
