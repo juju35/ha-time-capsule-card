@@ -1,20 +1,14 @@
+import { CardBase, esc } from "./base.js";
+import { DoneList } from "./done.js";
 import { TC_ICONS, capsuleScene, svgPath, zoomButton } from "./scene.js";
 import { TC_CSS } from "./styles.js";
 import { capsuleStatus, normalizeConfig } from "./model.js";
-import { STRINGS } from "./i18n/strings.js";
 
-export const tcWords = (h) => STRINGS[h?.language] || STRINGS[h?.language?.split("-")[0]] || STRINGS.en;
+export class TimeCapsuleCard extends CardBase {
+  static prefix = "tc";
+  static css = TC_CSS;
+  static ticks = true;
 
-export const esc = (v) =>
-  String(v ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-
-let uidSeq = 0;
-
-export class TimeCapsuleCard extends HTMLElement {
   static getStubConfig() {
     return {
       layout: "vault",
@@ -29,91 +23,56 @@ export class TimeCapsuleCard extends HTMLElement {
     return document.createElement("time-capsule-card-editor");
   }
 
-  constructor() {
-    super();
-    this.attachShadow({ mode: "open" });
-    this._uid = `tc${++uidSeq}`;
-    this._content = null;
-    this._hassSig = null;
-    this._unlocked = new Set();
-    this.open = false;
+  _normalize(config) {
+    return normalizeConfig(config);
   }
 
-  setConfig(config) {
-    this._config = normalizeConfig(config);
-    this._content = null;
-    if (this._config.zoom === false) this.open = false;
-    this._render();
+  _configured() {
+    this._done ??= new DoneList(() => this._render());
   }
 
-  set hass(hass) {
-    this._hass = hass;
-    if (!this._config) return;
-    const ids = [];
-    const sig = [hass?.language, Boolean(hass?.themes?.darkMode), ...ids.map((id) => hass?.states?.[id])];
-    if (this._hassSig && sig.length === this._hassSig.length && sig.every((v, i) => v === this._hassSig[i])) return;
-    this._hassSig = sig;
-    this._render();
+  _sync() {
+    if (this._config && this.isConnected) this._done.sync(this._hass, this._config.todo_entity);
   }
 
-  get hass() {
-    return this._hass;
+  _release() {
+    this._done?.stop();
+  }
+
+  _watched() {
+    return [this._config.todo_entity].filter(Boolean);
+  }
+
+  // Without a to-do list to keep it, nothing can be ticked off.
+  get _canTick() {
+    return Boolean(this._hass?.states?.[this._config.todo_entity]);
+  }
+
+  _act(target) {
+    const name = target.closest("[data-done]")?.dataset.done;
+    if (name) this._done.complete(this._hass, this._config.todo_entity, name);
+  }
+
+  _left(c) {
+    if (c.days == null) return "—";
+    const unit = (n, name) => n.toLocaleString(this._hass?.language || "en", { style: "unit", unit: name, unitDisplay: "narrow" });
+    return `${unit(c.days, "day")} ${unit(c.hours, "hour")}`;
+  }
+
+  _date(d) {
+    return d ? d.toLocaleDateString(this._hass?.language || "en", { day: "numeric", month: "short", year: "numeric" }) : "—";
   }
 
   getCardSize() {
     return this.mini && !this.open ? 2 : 5;
   }
 
-  connectedCallback() {
-    this._timer = setInterval(() => this._render(), 60_000);
-    this._render();
-  }
-
-  disconnectedCallback() {
-    clearInterval(this._timer);
-    this._timer = null;
-  }
-
-  _fill(className, html) {
-    const content = `${className}\n${html}`;
-    if (content === this._content) return false;
-    this._content = content;
-    let card = this.shadowRoot.querySelector("ha-card");
-    if (!card) {
-      this.shadowRoot.innerHTML = `<style>${TC_CSS}</style><ha-card class="${className}">${html}</ha-card>`;
-      card = this.shadowRoot.querySelector("ha-card");
-      card.addEventListener("click", (ev) => {
-        const zoom = ev.target.closest(".zoom");
-        if (zoom) {
-          ev.stopPropagation();
-          this.open = !this.open;
-          this._render();
-          if (ev.detail === 0) this.shadowRoot.querySelector(".zoom")?.focus({ preventScroll: true });
-          return;
-        }
-        const btn = ev.target.closest("button[data-unlock]");
-        if (btn) {
-          this._unlocked.add(btn.dataset.unlock);
-          this._render();
-        }
-      });
-      return true;
-    }
-    card.className = className;
-    card.innerHTML = html;
-    return true;
-  }
-
-  _t(key) {
-    return tcWords(this._hass)[key] ?? STRINGS.en[key] ?? key;
-  }
-
   _vaultBody(items) {
     if (!items.length) return `<div class="empty">${esc(this._t("empty"))}</div>`;
     return `<div class="list">${items
       .map((c) => {
-        const badge = c.isOpened ? this._t("opened") : c.ready ? this._t("ready") : `${c.days}d ${c.hours}h`;
-        const action = c.ready && !c.isOpened ? `<button type="button" data-unlock="${esc(c.id)}">${esc(this._t("open_now"))}</button>` : "";
+        const badge = c.isOpened ? this._t("opened") : c.ready ? this._t("ready") : this._left(c);
+        const action = c.ready && !c.isOpened && this._canTick ? `<button type="button" data-done="${esc(c.title)}">${esc(this._t("open_now"))}</button>` : "";
         return `<div class="tile tone-${c.tone}">
           <div class="kv"><strong>${esc(c.title)}</strong><span class="sbadge">${esc(badge)}</span></div>
           <div class="kv" style="margin-top:4px"><span>${c.photos} ${esc(this._t("photos"))} · ${c.messages} ${esc(this._t("messages"))}</span>${action}</div>
@@ -127,9 +86,9 @@ export class TimeCapsuleCard extends HTMLElement {
     return `<div class="list">${items
       .map(
         (c) => `<div class="tile tone-${c.tone}">
-          <div class="kv"><strong>${esc(c.title)}</strong><span>${esc(c.openAt)}</span></div>
-          <div class="bar"><span style="width:${c.elapsedPct}%"></span></div>
-          <div class="kv" style="margin-top:4px"><span>${esc(c.sealedAt)}</span><span>${c.elapsedPct}%</span></div>
+          <div class="kv"><strong>${esc(c.title)}</strong><span>${esc(this._date(c.openAt))}</span></div>
+          <div class="bar"><span style="width:${c.elapsedPct ?? 0}%"></span></div>
+          <div class="kv" style="margin-top:4px"><span>${esc(this._date(c.sealedAt))}</span><span>${c.elapsedPct == null ? "" : `${c.elapsedPct} %`}</span></div>
         </div>`,
       )
       .join("")}</div>`;
@@ -153,7 +112,7 @@ export class TimeCapsuleCard extends HTMLElement {
     const hass = this._hass || { language: "en", states: {}, themes: { darkMode: false } };
     const dark = Boolean(hass.themes?.darkMode);
     const night = cfg.illustration_theme === "auto" ? dark : cfg.illustration_theme === "night";
-    const items = cfg.capsules.map((c) => capsuleStatus(c, Math.floor(Date.now() / 60_000) * 60_000, this._unlocked));
+    const items = cfg.capsules.map((c) => capsuleStatus(c, Math.floor(Date.now() / 60_000) * 60_000, this._done.names()));
     const readyCount = items.filter((c) => c.ready && !c.isOpened).length;
     const tone = readyCount > 0 ? "amber" : items.some((c) => c.isOpened) ? "ok" : "idle";
 

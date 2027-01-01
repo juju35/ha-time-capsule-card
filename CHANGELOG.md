@@ -2,4 +2,9 @@
 
 ## 1.0.0 - 2026-12-31
 
-- Initial release with `vault`, `timeline`, and `memories` layouts, `custom:time-capsule-mini-card`, visual editor, and 22-language i18n.
+### Features
+- **Time Capsule card (`custom:time-capsule-card`)** with three layouts: vault (`vault`), timeline (`timeline`), memories (`memories`).
+- **Time Capsule Mini card (`custom:time-capsule-mini-card`)**: the illustrated header alone, and a button that unfolds the full card.
+- **The note stays hidden** until the capsule is opened.
+- **Opened in one tap** once the date has come, kept in a to-do list of Home Assistant.
+- **Visual editor** for both cards, light and dark themes, 22 languages.

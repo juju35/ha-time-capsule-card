@@ -1,57 +1,59 @@
-import { esc, tcWords } from "./card.js";
-import { normalizeConfig } from "./model.js";
+import { words } from "./base.js";
+
+const EDITOR_DEFAULTS = {
+  layout: "vault",
+  illustration: true,
+  illustration_theme: "auto",
+  zoom: true,
+};
 
 export class TimeCapsuleCardEditor extends HTMLElement {
-  constructor() {
-    super();
-    this.attachShadow({ mode: "open" });
-    this._config = {};
+  set hass(h) {
+    this._hass = h;
+    if (this.form) this.form.hass = h;
+    if (this._lastLang !== h?.language) this.render();
   }
 
-  setConfig(config) {
-    this._config = normalizeConfig(config);
-    this._render();
+  setConfig(c) {
+    this._config = c;
+    this.render();
   }
 
-  set hass(hass) {
-    this._hass = hass;
-    if (this._lastLang !== hass?.language) this._render();
+  // Only what differs from the defaults is written in the card's YAML.
+  _changed(value) {
+    const config = { ...this._config, ...value };
+    for (const [key, v] of Object.entries(config)) {
+      if (!(key in this._config) && (v === "" || v == null || v === EDITOR_DEFAULTS[key])) delete config[key];
+    }
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
   }
 
-  _emit(patch) {
-    this._config = { ...this._config, ...patch };
-    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
-  }
-
-  _render() {
-    this._lastLang = this._hass?.language;
-    const w = tcWords(this._hass);
-    const c = this._config || {};
-    this.shadowRoot.innerHTML = `<style>
-      .ed{display:flex;flex-direction:column;gap:10px;padding:8px 0;font-size:13px}
-      label{display:flex;justify-content:space-between;align-items:center;gap:12px}
-      input,select{padding:5px 8px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:transparent;color:inherit}
-    </style><div class="ed">
-      <label><span>${w.ed_title}</span><input id="title" value="${esc(c.title || "")}"></label>
-      <label><span>${w.ed_layout}</span><select id="layout">
-        <option value="vault" ${c.layout === "vault" ? "selected" : ""}>${w.layout_vault}</option>
-        <option value="timeline" ${c.layout === "timeline" ? "selected" : ""}>${w.layout_timeline}</option>
-        <option value="memories" ${c.layout === "memories" ? "selected" : ""}>${w.layout_memories}</option>
-      </select></label>
-      <label><span>${w.ed_illustration}</span><input id="ill" type="checkbox" ${c.illustration !== false ? "checked" : ""}></label>
-      <label><span>${w.ed_illustration_theme}</span><select id="theme">
-        <option value="auto" ${c.illustration_theme === "auto" ? "selected" : ""}>${w.theme_auto}</option>
-        <option value="day" ${c.illustration_theme === "day" ? "selected" : ""}>${w.theme_day}</option>
-        <option value="night" ${c.illustration_theme === "night" ? "selected" : ""}>${w.theme_night}</option>
-      </select></label>
-      <label><span>${w.ed_zoom}</span><input id="zoom" type="checkbox" ${c.zoom !== false ? "checked" : ""}></label>
-    </div>`;
-
-    const $ = (id) => this.shadowRoot.getElementById(id);
-    $("title").onchange = (e) => this._emit({ title: e.target.value });
-    $("layout").onchange = (e) => this._emit({ layout: e.target.value });
-    $("ill").onchange = (e) => this._emit({ illustration: e.target.checked });
-    $("theme").onchange = (e) => this._emit({ illustration_theme: e.target.value });
-    $("zoom").onchange = (e) => this._emit({ zoom: e.target.checked });
+  render() {
+    if (!this._hass || !this._config) return;
+    this._lastLang = this._hass.language;
+    const t = words(this._hass);
+    if (!this.form) {
+      this.form = document.createElement("ha-form");
+      this.append(this.form);
+      this.form.addEventListener("value-changed", (e) => {
+        e.stopPropagation();
+        this._changed(e.detail.value);
+      });
+    }
+    this.form.hass = this._hass;
+    this.form.data = { ...EDITOR_DEFAULTS, ...this._config };
+    this.form.computeLabel = (field) => t[`ed_${field.name}`] || t[field.name] || field.name;
+    const select = (name, values, prefix) => ({
+      name,
+      selector: { select: { options: values.map((value) => ({ value, label: t[prefix + value] || value })) } },
+    });
+    this.form.schema = [
+      { name: "title", selector: { text: {} } },
+      select("layout", ["vault", "timeline", "memories"], "layout_"),
+      { name: "todo_entity", selector: { entity: { domain: "todo" } } },
+      { name: "illustration", selector: { boolean: {} } },
+      select("illustration_theme", ["auto", "day", "night"], "theme_"),
+      ...(this.mini ? [{ name: "zoom", selector: { boolean: {} } }] : []),
+    ];
   }
 }

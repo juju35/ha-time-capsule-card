@@ -1,0 +1,167 @@
+// What the full and the mini card share: redraws, folds, focus, visibility and translations.
+import { STRINGS } from "./i18n/strings.js";
+
+export const words = (h) => STRINGS[h?.language] || STRINGS[h?.language?.split("-")[0]] || STRINGS.en;
+
+export const esc = (v) =>
+  String(v ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+const REDUCED = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const FOUND_TTL = 5000;
+const PLURALS = ["zero", "two", "few", "many", "other"];
+let uidSeq = 0;
+
+export class CardBase extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._uid = `${this.constructor.prefix}${++uidSeq}`;
+    this._content = null;
+    this._openFolds = new Set();
+    this.open = false;
+    this._onOutside = (ev) => {
+      if (this._openFolds.size && !ev.composedPath().includes(this)) {
+        this._openFolds.clear();
+        this._render();
+      }
+    };
+  }
+
+  setConfig(config) {
+    this._config = this._normalize(config || {});
+    this._content = null;
+    this._sig = null;
+    this._found = null;
+    if (this._config.zoom === false) this.open = false;
+    this._configured?.();
+    this._sync?.();
+    this._render();
+  }
+
+  // The entities the card shows: a change of any other one draws nothing.
+  _watched() {
+    return [];
+  }
+
+  // What the discovery finds is kept: the states are searched again when the registry changes, or after 5 s.
+  _discover(find) {
+    const hass = this._hass;
+    if (!hass) return find(null);
+    const now = Date.now();
+    if (!this._foundAt || this._foundReg !== hass?.entities || now - this._foundAt >= FOUND_TTL) {
+      this._foundReg = hass?.entities;
+      this._foundAt = now;
+      this._found = find(hass);
+    }
+    return this._found;
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (!this._config) return;
+    const sig = [hass?.language, Boolean(hass?.themes?.darkMode), ...this._watched().map((id) => hass?.states?.[id])];
+    if (this._sig && sig.length === this._sig.length && sig.every((v, i) => v === this._sig[i])) return;
+    this._sig = sig;
+    this._sync?.();
+    this._render();
+  }
+
+  get hass() {
+    return this._hass;
+  }
+
+  connectedCallback() {
+    document.addEventListener("click", this._onOutside);
+    if (typeof IntersectionObserver === "function") {
+      this._io = new IntersectionObserver((entries) => {
+        const seen = entries.at(-1).isIntersecting;
+        if (seen === this._visible) return;
+        this._visible = seen;
+        if (seen) this._render();
+      });
+      this._io.observe(this);
+    } else this._visible = true;
+    // What follows the clock is drawn again every minute, while it is on screen.
+    if (this.constructor.ticks) this._timer = setInterval(() => this._visible && this._render(), 60_000);
+    this._sync?.();
+    this._render();
+  }
+
+  // Back on the page, the card is folded again.
+  disconnectedCallback() {
+    document.removeEventListener("click", this._onOutside);
+    clearInterval(this._timer);
+    this._io?.disconnect();
+    this._io = null;
+    this._visible = false;
+    this.open = false;
+    this._openFolds.clear();
+    this._release?.();
+  }
+
+  // The same <ha-card> from one draw to the next, and nothing written when the content is the same.
+  _fill(className, html) {
+    const content = `${className}\n${html}`;
+    if (content === this._content) return false;
+    this._content = content;
+    let card = this.shadowRoot.querySelector("ha-card");
+    if (!card) {
+      this.shadowRoot.innerHTML = `<style>${this.constructor.css}</style><ha-card class="${className}">${html}</ha-card>`;
+      card = this.shadowRoot.querySelector("ha-card");
+      card.addEventListener("click", (ev) => this._onClick(ev));
+      return true;
+    }
+    // The buttons are written again: the one that had the focus gets it back, or the one now in its place.
+    const focused = this.shadowRoot.activeElement;
+    const at = focused ? [...card.querySelectorAll("button")].indexOf(focused) : -1;
+    const key = (el) => `${el.className}|${JSON.stringify(el.dataset)}`;
+    card.className = className;
+    card.innerHTML = html;
+    if (at >= 0) {
+      const buttons = [...card.querySelectorAll("button")];
+      const same = buttons.find((el) => key(el) === key(focused));
+      (same || buttons[Math.min(at, buttons.length - 1)])?.focus({ preventScroll: true });
+    }
+    return true;
+  }
+
+  _onClick(ev) {
+    if (ev.target.closest(".zoom")) {
+      ev.stopPropagation();
+      this.open = !this.open;
+      this._render();
+      return;
+    }
+    const fold = ev.target.closest("[data-fold]")?.dataset.fold;
+    if (fold) {
+      if (!this._openFolds.delete(fold)) this._openFolds.add(fold);
+      this._render();
+      return;
+    }
+    this._act?.(ev.target);
+  }
+
+  get _animate() {
+    return this._config.animations !== false && !REDUCED?.matches;
+  }
+
+  _t(key, vars) {
+    let str = words(this._hass)[key] ?? STRINGS.en[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{${k}}`, String(v));
+    return str;
+  }
+
+  // « other » holds the forms of the language after « one », in the order of PLURALS, split by |.
+  _plural(count, oneKey, otherKey) {
+    const rules = new Intl.PluralRules(this._hass?.language || "en");
+    const rule = rules.select(count);
+    if (rule === "one") return this._t(oneKey, { count });
+    const forms = this._t(otherKey, { count }).split("|");
+    const at = PLURALS.filter((c) => rules.resolvedOptions().pluralCategories.includes(c)).indexOf(rule);
+    return forms[Math.min(Math.max(at, 0), forms.length - 1)];
+  }
+}

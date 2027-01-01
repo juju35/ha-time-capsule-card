@@ -1,5 +1,7 @@
 import "./card-picker.js";
 import "./capsule/i18n/strings.js";
+import "./capsule/base.js";
+import "./capsule/done.js";
 import "./capsule/model.js";
 import "./capsule/styles.js";
 import "./capsule/scene.js";
