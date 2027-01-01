@@ -21,20 +21,39 @@ Seal family photos and messages until a chosen date, with a countdown to the ope
 
 | Card | Type | What it shows |
 |---|---|---|
-| Time Capsule | `custom:time-capsule-card` | Full card with three layouts: `vault`, `timeline`, `memories` |
-| Time Capsule Mini | `custom:time-capsule-mini-card` | Compact 90 px illustrated header with expandable zoom button |
+| Time Capsule | `custom:time-capsule-card` | The illustrated header, then one of three layouts: `vault`, `timeline`, `memories` |
+| Time Capsule Mini | `custom:time-capsule-mini-card` | The header alone; a button unfolds the full card |
 
 ## Features
 
-- **Three layouts**: `vault`, `timeline`, `memories`
-- **Mini card** (`custom:time-capsule-mini-card`) with expandable `.zoom` toggle
-- **Visual editor** for title, layout, illustration theme, and mini card behavior
-- **90 px illustrated day/night SVG header** with light/dark theme support
-- **22 languages** with English inline and 21 lazy-loaded translation bundles
+- **The note stays hidden** until the capsule is opened
+- **Opened in one tap** once the date has come, kept in a to-do list of Home Assistant
+- Visual editor for both cards
+- Light and dark themes
+- 22 languages, those of Home Assistant; English is used for the others
+- No external dependency: the scenes and the icons are drawn in SVG
+
+### Time Capsule
+
+- **Vault (`vault`)**: Each capsule with the time left, its photos and its messages.
+- **Timeline (`timeline`)**: From the day it was sealed to the day it opens, with the share already elapsed.
+- **Memories (`memories`)**: The notes of the opened capsules; the others stay sealed.
+
+### Time Capsule Mini
+
+- The same header, alone, 90 px high
+- A detail button that unfolds the full card, and folds it back
+
+## Supported integrations
+
+| Integration | What the cards read |
+|---|---|
+| [To-do list](https://www.home-assistant.io/integrations/todo/) (any `todo` entity, such as [Local to-do](https://www.home-assistant.io/integrations/local_todo/)) | The capsules opened: an item of the same name, completed |
 
 ## Prerequisites
 
-- Home Assistant 2024.1.0 or newer.
+- Home Assistant 2024.8.0 or newer.
+- Nothing else is required: the capsules are written in the options. A to-do list is needed only for the **Open** button.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -64,36 +83,97 @@ Or manually:
 
 ## Configuration
 
+### Visual editor
+
+Both cards have a visual editor. The options marked **YAML only** below are written in the code editor.
+
+### Minimal
+
 ```yaml
 type: custom:time-capsule-card
-layout: vault # vault | timeline | memories
-illustration: true
-illustration_theme: auto # auto | day | night
 ```
+
+### Full example
+
+```yaml
+type: custom:time-capsule-card
+layout: vault
+todo_entity: todo.capsules
+capsules:
+  - title: Summer Trip
+    sealed_at: "2026-06-01"
+    open_at: "2027-06-01"
+    photos: 24
+    messages: 6
+    note: Lake trip
+  - title: Graduation
+    sealed_at: "2025-09-01"
+    open_at: "2026-09-01"
+    photos: 12
+    messages: 4
+    note: Letters
+```
+
+### Options reference
+
+| Option | Card | Default | Description |
+|---|---|---|---|
+| `title` | both | `Time Capsule` | Title of the card |
+| `layout` | both | `vault` | `vault`, `timeline` or `memories` |
+| `todo_entity` | both | — | The to-do list that keeps what is opened. Without it, no **Open** button |
+| `capsules` | both | — | **YAML only.** The capsules (see below) |
+| `illustration` | both | `true` | The illustrated header; `false` for a classic header with a round icon |
+| `illustration_theme` | both | `auto` | `auto` (night with a dark theme, day with a light theme), `day` or `night` |
+| `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it) |
+
+### Keys of a capsule (`capsules`)
+
+| Key | Default | Description |
+|---|---|---|
+| `title` | `Time capsule` | Title, also the name of its item in the to-do list |
+| `sealed_at` | — | Day it was sealed, `YYYY-MM-DD` |
+| `open_at` | — | Day it can be opened, `YYYY-MM-DD` |
+| `photos`, `messages` | `0` | How many it holds |
+| `note` | — | Shown once opened |
+| `author` | — | Shown once opened when there is no note |
+| `opened` | `false` | Already opened, whatever the to-do list says |
 
 ## Screenshots
 
-| Vault | Timeline | Memories | Mini |
-| --- | --- | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/vault-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/vault.png" alt="Time Capsule vault" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/timeline-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/timeline.png" alt="Time Capsule timeline" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/memories-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/memories.png" alt="Time Capsule memories" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/mini-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/mini.png" alt="Time Capsule mini" width="200"></picture> |
+### Time Capsule
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/vault.png" alt="Time Capsule, vault, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/vault-dark.png" alt="Time Capsule, vault, dark" width="380"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/timeline.png" alt="Time Capsule, timeline, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/timeline-dark.png" alt="Time Capsule, timeline, dark" width="380"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/memories.png" alt="Time Capsule, memories, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/memories-dark.png" alt="Time Capsule, memories, dark" width="380"> |
+
+### Time Capsule Mini
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/mini.png" alt="Time Capsule Mini, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-time-capsule-card/main/screenshots/mini-dark.png" alt="Time Capsule Mini, dark" width="380"> |
 
 ## How it works
 
-Countdown calculations are bucketed to the minute and refreshed via a single cleared timer when mounted. Capsules can be unlocked once their opening date is reached. Unchanged `hass` updates are skipped before redrawing.
+The card hides the note on the screen, but it is not a safe: whoever can edit the dashboard can read it in the YAML. The countdown is redrawn once a minute, and only while the card is on the screen.
+
+The card is redrawn only when something it shows has changed: the other updates of Home Assistant cost nothing, and the page never scrolls by itself.
 
 ## Development
 
 ```bash
 npm ci
+npm run build
 npm run check
 npm test
 ```
 
-Screenshots are generated automatically by the **Screenshots** workflow via `npm run screenshots`.
+The screenshots are rendered by the **Screenshots** workflow (`npm run screenshots`): do not commit them by hand.
 
 ### Releasing
 
-1. Bump `version` in `package.json` (and `package-lock.json`)
+1. Bump `version` in `package.json` and run `npm install` for `package-lock.json`
 2. Add a `## <version> - <date>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-time-capsule-card/blob/main/CHANGELOG.md)
 3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`)
 
