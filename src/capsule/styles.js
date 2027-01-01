@@ -26,8 +26,9 @@ ha-card { display: block; overflow: hidden; position: relative; container: tccar
 @container tccard (max-width: 480px) {
   .scene .wide { display: none; }
 }
+/* It stops above the ground bar, which keeps one plain colour: 8 px, and more once the scene is enlarged (over 520 px). */
 .banner .scrim {
-  position: absolute; inset: 0; pointer-events: none;
+  position: absolute; inset: 0 0 max(8px, 1.539cqw); pointer-events: none;
   background: linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.8) 38%, rgba(255,255,255,0) 62%);
 }
 .banner.night .scrim {

@@ -52,3 +52,8 @@ test("the scene follows what the card knows", () => {
   assert.ok(!scene({ ready: true }).includes(">149d</text>"));
   assert.ok(!scene({ left: "", year: "" }).includes("<text"));
 });
+
+test("the ground bar keeps one plain colour: the veil behind the title stops above it", () => {
+  const veil = mod.TC_CSS.match(/\.banner \.scrim \{([^}]*)\}/)[1];
+  assert.match(veil, /inset: 0 0 max\(8px, 1\.539cqw\)/);
+});

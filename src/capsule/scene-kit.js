@@ -76,7 +76,7 @@ export function sceneSvg(draw, { night, uid, ...state }) {
     const { sky, back, front, ground, glow = "", indoors } = draw({ night, ...state });
     drawn.set(
       key,
-      `<svg class="scene" viewBox="0 0 520 90" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      `<svg class="scene" viewBox="0 0 520 90" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     ${tone(`<defs>${lg("@sky", ...sky)}</defs><rect width="520" height="90" fill="url(#@sky)"/>`, night, true)}${night && !indoors ? stars() : ""}${tone(back, night, true)}${tone(front + ground, night)}${glow}
   </svg>`,
     );
