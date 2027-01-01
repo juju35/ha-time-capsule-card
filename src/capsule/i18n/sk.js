@@ -12,6 +12,7 @@ export default {
   "zoom_out": "Späť na kompaktné zobrazenie",
   "ed_title": "Názov",
   "ed_layout": "Rozloženie",
+  "ed_animations": "Animácie",
   "ed_illustration": "Zobraziť ilustráciu",
   "ed_illustration_theme": "Téma ilustrácie",
   "ed_zoom": "Tlačidlo podrobností",

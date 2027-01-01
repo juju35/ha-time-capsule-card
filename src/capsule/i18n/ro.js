@@ -12,6 +12,7 @@ export default {
   "zoom_out": "Înapoi la vizualizarea compactă",
   "ed_title": "Titlu",
   "ed_layout": "Aspect",
+  "ed_animations": "Animații",
   "ed_illustration": "Afișează ilustrația",
   "ed_illustration_theme": "Tema ilustrației",
   "ed_zoom": "Buton de detalii",

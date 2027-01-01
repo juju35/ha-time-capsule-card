@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2027-01-01
+
+### Features
+- **The header moves**: a glint runs along the capsule while it waits, and its padlock rattles and shines once it can be opened.
+- **`animations: false`**: stops everything that moves in one card, its animations and its transitions, and keeps its states and its buttons. In YAML and in the visual editor, for the full card and the mini card. Nothing changes without it, and the reduced motion setting of the system still stops them everywhere.
+
 ## 1.0.0 - 2026-12-31
 
 ### Features

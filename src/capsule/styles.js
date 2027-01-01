@@ -100,4 +100,16 @@ button:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .banner .scene { display: none; }
   .grid { grid-template-columns: 1fr; }
 }
+
+/* What moves in the header. « animations: false » stops it too (card-picker.js). */
+/* Drawn by the animation alone: nothing of it shows when the card is still. */
+.scene .glint, .scene .rays { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes glint { 0%, 10% { transform: translateX(-52px); opacity: 1; } 42%, 100% { transform: translateX(70px); opacity: 1; } }
+  @keyframes rattle { 0%, 8%, 36%, 100% { transform: none; } 12%, 20%, 28% { transform: rotate(-9deg); } 16%, 24% { transform: rotate(9deg); } }
+  @keyframes rays { 0%, 6%, 46%, 100% { opacity: 0; } 18%, 30% { opacity: 1; } }
+  .scene .glint { animation: glint 5s ease-in-out infinite; }
+  .scene .lock { transform-origin: 386px 70px; animation: rattle 5s ease-in-out infinite; }
+  .scene .rays { animation: rays 5s ease-in-out infinite; }
+}
 `;
