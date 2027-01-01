@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as csstree from "css-tree";
-import { mod } from "./source.mjs";
+import { distCode, mod } from "./source.mjs";
 
 const { TC_CSS, capsuleScene } = mod;
 
@@ -55,5 +55,10 @@ test("the scene follows what the card knows", () => {
 
 test("the ground bar keeps one plain colour: the veil behind the title stops above it", () => {
   const veil = mod.TC_CSS.match(/\.banner \.scrim \{([^}]*)\}/)[1];
-  assert.match(veil, /inset: 0 0 max\(8px, 1\.539cqw\)/);
+  assert.match(veil, /inset: 0 0 8px;/);
+});
+
+test("the scene is never enlarged: on a wide card, its background goes on to the left", () => {
+  assert.match(mod.TC_CSS, /\.banner \.scene \{[^}]*width: max\(100%, 520px\)/);
+  assert.equal(distCode.includes("xMaxYMax slice"), false);
 });

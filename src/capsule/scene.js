@@ -35,9 +35,10 @@ const drawCapsule = ({ night, left, ready, year }) => {
     sky: ["#f6dfae", "#fbeed4"],
     back: cloud(300, 12, 0.7) + shape("M0 46Q120 30 250 38T520 32V48H0Z", "#b8cf9c") + times(9, (i) => fir(214 +
       i * 13, 47, 12 + (i % 3) * 3, ["#86a878", "#95b585", "#abc79a"])),
-    front: line(times(32, (i) => `M${202 + i * 6} 47V${36 - (i % 2)}`), "#f4ead0", 2.2, 'stroke-linecap="butt"') +
-      line("M200 40H396M200 44.4H396", "#e0d2b0", 1.2) + soil + shape("M0 44Q40 42.8 80 44T160 44T240 44T320 44T400 44T480 44T520 44V49Q500 51 480 48.6T420 49.4T360 48.4T300 49.6T240 48.6T180 49.4T120 48.4T60 49.4T0 48.6Z", "#6fa24e") +
-      grass(0, 520, 45, "#8fc26a", 4) + shape("M473 47Q470 58 452 66M474 47Q476 62 466 76M480 47Q486 60 500 68M484 47Q498 54 514 56", "none", 'stroke="#6b4a30" stroke-width="2.2" stroke-linecap="round"') +
+    land: line(times(66, (i) => `M${4 + i * 6} 47V${36 - (i % 2)}`), "#f4ead0", 2.2, 'stroke-linecap="butt"') +
+      line("M0 40H396M0 44.4H396", "#e0d2b0", 1.2) + soil + shape("M0 44Q40 42.8 80 44T160 44T240 44T320 44T400 44T480 44T520 44V49Q500 51 480 48.6T420 49.4T360 48.4T300 49.6T240 48.6T180 49.4T120 48.4T60 49.4T0 48.6Z", "#6fa24e") +
+      grass(0, 520, 45, "#8fc26a", 4),
+    front: shape("M473 47Q470 58 452 66M474 47Q476 62 466 76M480 47Q486 60 500 68M484 47Q498 54 514 56", "none", 'stroke="#6b4a30" stroke-width="2.2" stroke-linecap="round"') +
       line("M460 62Q452 60 446 62M470 70Q474 76 482 78M494 65Q500 74 510 76", "#6b4a30", 1) + tree(478, 47, 54) +
       [[462, 14], [492, 20], [474, 24], [500, 10], [480, 6]].map(([x, y]) => disc(x, y, 1.9, "#d23b2e") + disc(x - 0.6, y - 0.6, 0.6, "#f59a8c")).join("") +
       shape("M334 47Q338 55 344 59H426Q434 54 438 47Z", "#5f3d24", 'opacity=".55"') + place(386, 67, capsule) +

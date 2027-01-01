@@ -21,14 +21,14 @@ ha-card { display: block; overflow: hidden; position: relative; container: tccar
 .icon { width: 18px; height: 18px; fill: currentColor; flex: none; }
 
 .banner { position: relative; height: 90px; overflow: hidden; display: flex; align-items: center; padding: 0 12px; gap: 10px; }
-.banner .scene { position: absolute; inset: 0; width: 100%; height: 90px; display: block; pointer-events: none; }
+.banner .scene { position: absolute; inset: 0 0 auto auto; width: max(100%, 520px); height: 90px; display: block; pointer-events: none; }
 /* On a narrow card, what stands at the left of the scene would pass under the title. */
 @container tccard (max-width: 480px) {
   .scene .wide { display: none; }
 }
-/* It stops above the ground bar, which keeps one plain colour: 8 px, and more once the scene is enlarged (over 520 px). */
+/* It stops above the ground bar, which keeps one plain colour. */
 .banner .scrim {
-  position: absolute; inset: 0 0 max(8px, 1.539cqw); pointer-events: none;
+  position: absolute; inset: 0 0 8px; pointer-events: none;
   background: linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.8) 38%, rgba(255,255,255,0) 62%);
 }
 .banner.night .scrim {
