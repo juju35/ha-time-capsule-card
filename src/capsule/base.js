@@ -15,11 +15,12 @@ const FOUND_TTL = 5000;
 const PLURALS = ["zero", "two", "few", "many", "other"];
 let uidSeq = 0;
 
-// The element just clicked stays under the pointer when a card above it folds: the page is moved by as much.
+// The element just clicked stays under the pointer when a card above it folds: what scrolls the card (the page, not a
+// list that was clicked) is moved by as much.
 // Safari has no scroll anchoring, and Chromium's own correction is off for the time of the fold, or both would add up.
-export function keepInPlace(target, draw) {
+export function keepInPlace(card, target, draw) {
   const at = target?.getBoundingClientRect?.().top;
-  let scroller = target;
+  let scroller = card;
   while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY)))
     scroller = scroller.assignedSlot || scroller.parentElement || scroller.getRootNode().host;
   scroller ||= document.scrollingElement;
@@ -43,7 +44,7 @@ export class CardBase extends HTMLElement {
     this._onOutside = (ev) => {
       const path = ev.composedPath();
       if (!(this.open || this._openFolds.size) || path.includes(this)) return;
-      keepInPlace(path[0], () => {
+      keepInPlace(this, path[0], () => {
         this.open = false;
         this._openFolds.clear();
         this._render();
@@ -124,28 +125,34 @@ export class CardBase extends HTMLElement {
     this._release?.();
   }
 
-  // The same <ha-card> from one draw to the next, and nothing written when the content is the same.
-  _fill(className, html) {
-    const content = `${className}\n${html}`;
-    if (content === this._content) return false;
-    this._content = content;
+  // Four parts, each written again only when it changes: a new figure in the body leaves the scene, and its animations,
+  // alone. `look` is the class of the header, `art` its scene, `head` its title and buttons, `body` what is below.
+  _fill(className, parts) {
+    const before = this._content ?? {};
+    const after = { className, ...parts };
+    if (Object.keys(after).every((k) => after[k] === before[k])) return false;
+    this._content = after;
     let card = this.shadowRoot.querySelector("ha-card");
     if (!card) {
-      this.shadowRoot.innerHTML = `<style>${this.constructor.css}</style><ha-card class="${className}">${html}</ha-card>`;
+      const part = (name) => `<div class="part" data-part="${name}"></div>`;
+      this.shadowRoot.innerHTML = `<style>.part { display: contents; }${this.constructor.css}</style><ha-card><header>${part("art")}${part("head")}</header>${part("body")}</ha-card>`;
       card = this.shadowRoot.querySelector("ha-card");
       card.addEventListener("click", (ev) => this._onClick(ev));
-      return true;
     }
-    // The buttons are written again: the one that had the focus gets it back, or the one now in its place.
+    // A button written again: the one that had the focus gets it back, or the one now in its place.
+    const FOCUSABLE = "button, [tabindex]";
     const focused = this.shadowRoot.activeElement;
-    const at = focused ? [...card.querySelectorAll("button")].indexOf(focused) : -1;
-    const key = (el) => `${el.className}|${JSON.stringify(el.dataset)}`;
-    card.className = className;
-    card.innerHTML = html;
-    if (at >= 0) {
-      const buttons = [...card.querySelectorAll("button")];
-      const same = buttons.find((el) => key(el) === key(focused));
-      (same || buttons[Math.min(at, buttons.length - 1)])?.focus({ preventScroll: true });
+    const at = focused ? [...card.querySelectorAll(FOCUSABLE)].indexOf(focused) : -1;
+    const key = (el) => `${el.getAttribute("class")}|${JSON.stringify(el.dataset)}`;
+    if (className !== before.className) card.className = className;
+    if (after.look !== before.look) card.querySelector("header").className = after.look;
+    for (const name of ["art", "head", "body"]) {
+      if (after[name] !== before[name]) card.querySelector(`[data-part="${name}"]`).innerHTML = after[name];
+    }
+    if (at >= 0 && !focused.isConnected) {
+      const all = [...card.querySelectorAll(FOCUSABLE)];
+      const same = all.find((el) => key(el) === key(focused));
+      (same || all[Math.min(at, all.length - 1)])?.focus({ preventScroll: true });
     }
     return true;
   }

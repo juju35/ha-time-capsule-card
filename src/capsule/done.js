@@ -3,6 +3,7 @@ export class DoneList {
   constructor(changed) {
     this._changed = changed;
     this._items = [];
+    this._busy = new Set();
   }
 
   sync(hass, entity) {
@@ -10,6 +11,7 @@ export class DoneList {
     if (!entity || typeof conn?.subscribeMessage !== "function") return this.stop();
     if (this._entity === entity && this._conn === conn) return;
     this.stop();
+    this._items = [];
     this._entity = entity;
     this._conn = conn;
     const mine = {};
@@ -43,6 +45,9 @@ export class DoneList {
   }
 
   async complete(hass, entity, name) {
+    // A second click, before the list has answered, would add the item twice.
+    if (this._busy.has(name)) return;
+    this._busy.add(name);
     const target = { entity_id: entity };
     const open = this._items.find((i) => i.status !== "completed" && i.summary === name);
     try {
@@ -50,6 +55,8 @@ export class DoneList {
       await hass.callService("todo", "update_item", { item: open?.uid ?? name, status: "completed" }, target);
     } catch (_err) {
       // Home Assistant shows the error itself.
+      this._busy.delete(name);
     }
+    setTimeout(() => this._busy.delete(name), 2000);
   }
 }

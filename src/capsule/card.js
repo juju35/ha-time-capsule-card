@@ -122,17 +122,16 @@ export class TimeCapsuleCard extends CardBase {
     const sub = items.length ? `${items.length} ${this._t("capsules_short")} · ${items.reduce((s, c) => s + c.photos, 0)} ${this._t("photos")}` : this._t("empty");
     const pillTxt = readyCount > 0 ? `${readyCount} ${this._t("ready")}` : `${items.length}`;
 
-    const header = `<header class="banner${night ? " night" : ""}${cfg.illustration ? "" : " plain"} tone-${tone}">
-      ${cfg.illustration ? `${capsuleScene({ night, uid: this._uid, left: next ? this._left(next).split(next.days ? " " : "\n")[0] : "", ready: readyCount > 0, year: String(next?.openAt?.getFullYear() ?? "") })}<div class="scrim"></div>` : ""}
-      <div class="head">
+    const look = `banner${night ? " night" : ""}${cfg.illustration ? "" : " plain"} tone-${tone}`;
+    const art = cfg.illustration ? `${capsuleScene({ night, uid: this._uid, left: next ? this._left(next).split(next.days ? " " : "\n")[0] : "", ready: readyCount > 0, year: String(next?.openAt?.getFullYear() ?? "") })}<div class="scrim"></div>` : "";
+    const head = `<div class="head">
         <div class="badge">${svgPath(TC_ICONS.lock)}</div>
         <div class="titles">
           <div class="trow"><span class="name">${esc(title)}</span><span class="pill"><span class="dot"></span>${esc(pillTxt)}</span></div>
           <div class="sub">${esc(sub)}</div>
         </div>
       </div>
-      ${this.mini && cfg.zoom ? zoomButton(this.open, (k) => this._t(k)) : ""}
-    </header>`;
+      ${this.mini && cfg.zoom ? zoomButton(this.open, (k) => this._t(k)) : ""}`;
 
     let body = "";
     if (!this.mini || this.open) {
@@ -140,6 +139,6 @@ export class TimeCapsuleCard extends CardBase {
       body = `<div class="body">${inner}</div>`;
     }
 
-    this._fill(`${dark ? "dark" : ""} tone-${tone}`.trim(), `${header}${body}`);
+    this._fill(`${dark ? "dark" : ""} tone-${tone}`.trim(), { look, art, head, body });
   }
 }

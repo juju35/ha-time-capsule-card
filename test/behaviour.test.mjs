@@ -257,3 +257,67 @@ test("a click elsewhere folds the mini card, and what was clicked stays under th
     await page.close();
   }
 });
+
+test("a list clicked elsewhere keeps its own place when the card folds", { skip }, async () => {
+  const page = await open();
+  const out = await page.evaluate(
+    async ({ CONFIG, STATES }) => {
+      const root = document.getElementById("root");
+      const mini = document.createElement("time-capsule-mini-card");
+      mini.setConfig(CONFIG);
+      mini.hass = makeHass(STATES);
+      const list = document.createElement("div");
+      list.style.cssText = "height:200px;overflow:auto;margin-bottom:3000px";
+      list.innerHTML = '<div style="height:600px"></div><button style="height:40px">x</button><div style="height:600px"></div>';
+      root.append(mini, list);
+      await frames2();
+      mini.shadowRoot.querySelector(".zoom").click();
+      list.scrollTop = 560;
+      await frames2();
+      const at = list.scrollTop;
+      list.querySelector("button").click();
+      await frames2();
+      return { open: mini.open, moved: list.scrollTop - at };
+    },
+    { CONFIG, STATES },
+  );
+  assert.deepEqual(out, { open: false, moved: 0 });
+  await page.close();
+});
+
+test("a change of the body leaves the scene alone", { skip }, async () => {
+  const page = await open();
+  const kept = await page.evaluate(
+    async ({ CONFIG, STATES }) => {
+      const el = document.createElement("time-capsule-card");
+      el.setConfig(CONFIG);
+      el.hass = makeHass(STATES);
+      document.getElementById("root").append(el);
+      await frames2();
+      const scene = el.shadowRoot.querySelector(".scene");
+      el._fill(el._content.className, { ...el._content, body: "<p>other</p>" });
+      return Boolean(scene) && scene === el.shadowRoot.querySelector(".scene") && el.shadowRoot.querySelector("p").textContent === "other";
+    },
+    { CONFIG, STATES },
+  );
+  assert.equal(kept, true);
+  await page.close();
+});
+
+test("a double click adds one item", { skip }, async () => {
+  const page = await open();
+  const calls = await page.evaluate(async () => {
+    const el = document.createElement("time-capsule-card");
+    el.setConfig({ todo_entity: "todo.x", capsules: [{ title: "Trip", open_at: "2020-01-01" }] });
+    const hass = makeHass({ "todo.x": { state: "0", attributes: {} } });
+    hass.connection = { subscribeMessage: async () => () => {} };
+    el.hass = hass;
+    document.getElementById("root").append(el);
+    await frames2();
+    for (let i = 0; i < 2; i++) el.shadowRoot.querySelector("[data-done]").click();
+    await frames2();
+    return window.calls.map((c) => c[1]);
+  });
+  assert.deepEqual(calls, ["add_item", "update_item"]);
+  await page.close();
+});
