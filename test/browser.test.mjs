@@ -10,7 +10,7 @@ const hasDist = existsSync(new URL("time-capsule-card.js", distDir));
 let server;
 let baseUrl;
 const browser = hasDist
-  ? await chromium.launch({ headless: true, args: ["--disable-partial-raster"] }).catch((err) => {
+  ? await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH, args: ["--disable-partial-raster"] }).catch((err) => {
       if (process.env.CI) throw err;
       return null;
     })
