@@ -15,6 +15,23 @@ const FOUND_TTL = 5000;
 const PLURALS = ["zero", "two", "few", "many", "other"];
 let uidSeq = 0;
 
+// The element just clicked stays under the pointer when a card above it folds: the page is moved by as much.
+// Safari has no scroll anchoring, and Chromium's own correction is off for the time of the fold, or both would add up.
+export function keepInPlace(target, draw) {
+  const at = target?.getBoundingClientRect?.().top;
+  let scroller = target;
+  while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY)))
+    scroller = scroller.assignedSlot || scroller.parentElement || scroller.getRootNode().host;
+  scroller ||= document.scrollingElement;
+  const { overflowAnchor } = scroller.style;
+  scroller.style.overflowAnchor = "none";
+  draw();
+  if (at != null && target.isConnected) scroller.scrollTop += target.getBoundingClientRect().top - at;
+  requestAnimationFrame(() => {
+    scroller.style.overflowAnchor = overflowAnchor;
+  });
+}
+
 export class CardBase extends HTMLElement {
   constructor() {
     super();
@@ -24,10 +41,13 @@ export class CardBase extends HTMLElement {
     this._openFolds = new Set();
     this.open = false;
     this._onOutside = (ev) => {
-      if (this._openFolds.size && !ev.composedPath().includes(this)) {
+      const path = ev.composedPath();
+      if (!(this.open || this._openFolds.size) || path.includes(this)) return;
+      keepInPlace(path[0], () => {
+        this.open = false;
         this._openFolds.clear();
         this._render();
-      }
+      });
     };
   }
 
@@ -75,7 +95,8 @@ export class CardBase extends HTMLElement {
   }
 
   connectedCallback() {
-    document.addEventListener("click", this._onOutside);
+    // Captured: the buttons of the other cards keep their clicks to themselves.
+    document.addEventListener("click", this._onOutside, true);
     if (typeof IntersectionObserver === "function") {
       this._io = new IntersectionObserver((entries) => {
         const seen = entries.at(-1).isIntersecting;
@@ -93,7 +114,7 @@ export class CardBase extends HTMLElement {
 
   // Back on the page, the card is folded again.
   disconnectedCallback() {
-    document.removeEventListener("click", this._onOutside);
+    document.removeEventListener("click", this._onOutside, true);
     clearInterval(this._timer);
     this._io?.disconnect();
     this._io = null;

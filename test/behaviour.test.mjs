@@ -218,3 +218,42 @@ test("an item ticked off is completed in the to-do list", { skip }, async () => 
   assert.deepEqual(out, { sent: [["add_item", "Trip"], ["update_item", "Trip"]], left: 0, stopped: true, bare: 0 });
   await page.close();
 });
+
+test("a click elsewhere folds the mini card, and what was clicked stays under the pointer", { skip }, async () => {
+  for (const overflowAnchor of ["auto", "none"]) {
+    const page = await open();
+    const at = await page.evaluate(
+      async ({ CONFIG, STATES, overflowAnchor }) => {
+        document.documentElement.style.overflowAnchor = overflowAnchor;
+        const root = document.getElementById("root");
+        const mini = document.createElement("time-capsule-mini-card");
+        mini.setConfig(CONFIG);
+        mini.hass = makeHass(STATES);
+        const next = document.createElement("button");
+        next.id = "next";
+        next.style.cssText = "display:block;height:40px;margin-bottom:3000px";
+        root.append(mini, next);
+        await frames2();
+        mini.shadowRoot.querySelector(".zoom").click();
+        await frames2();
+        // Scrolled down: the unfolded card is above, out of sight or nearly.
+        scrollTo(0, next.offsetTop - 20);
+        await frames2();
+        return { top: next.getBoundingClientRect().top, height: mini.offsetHeight, open: mini.open };
+      },
+      { CONFIG, STATES, overflowAnchor },
+    );
+    await page.click("#next");
+    const after = await page.evaluate(async () => {
+      await frames2();
+      const mini = document.querySelector("time-capsule-mini-card");
+      const next = document.getElementById("next");
+      return { top: next.getBoundingClientRect().top, height: mini.offsetHeight, open: mini.open, y: scrollY };
+    });
+    assert.deepEqual([at.open, after.open], [true, false]);
+    assert.ok(after.height < at.height, "folded");
+    // At the top of the page, there is nothing left to scroll.
+    assert.ok(Math.abs(after.top - at.top) < 1 || after.y === 0, `${overflowAnchor}: moved from ${at.top} to ${after.top}`);
+    await page.close();
+  }
+});
