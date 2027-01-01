@@ -1,0 +1,12 @@
+import "./card-picker.js";
+import "./capsule/i18n/strings.js";
+import "./capsule/base.js";
+import "./capsule/done.js";
+import "./capsule/model.js";
+import "./capsule/styles.js";
+import "./capsule/scene-kit.js";
+import "./capsule/scene.js";
+import "./capsule/card.js";
+import "./capsule/mini.js";
+import "./capsule/editor.js";
+import "./capsule/register.js";
