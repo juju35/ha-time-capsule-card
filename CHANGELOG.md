@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- Two capsules of the same title are opened one by one. Give each its own `id`
+- No button while the to-do list does not answer, and removing the list clears what it had opened
+- A capsule sealed for less than a day fills its bar to the end
+
 ## 1.1.0 - 2027-01-01
 
 ### Features

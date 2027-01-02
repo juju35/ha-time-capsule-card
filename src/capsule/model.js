@@ -11,6 +11,7 @@ const asDate = (v) => {
 
 export function capsuleList(capsules, nowMs, unlockedSet) {
   const counts = new Map();
+  const seen = new Set();
   for (const cap of capsules) {
     const title = cap.title || "Time capsule";
     counts.set(title, (counts.get(title) ?? 0) + 1);
@@ -18,7 +19,10 @@ export function capsuleList(capsules, nowMs, unlockedSet) {
   return capsules.map((cap, index) => {
     const title = cap.title || "Time capsule";
     const todoKey = counts.get(title) > 1 ? String(cap.id || `capsule-${index}`) : title;
-    return capsuleStatus(cap, nowMs, unlockedSet, todoKey);
+    // Ticked off by its title before another one took the same: it is the first of them.
+    const first = !seen.has(title);
+    seen.add(title);
+    return capsuleStatus(first && unlockedSet.has(title) ? { ...cap, opened: true } : cap, nowMs, unlockedSet, todoKey);
   });
 }
 

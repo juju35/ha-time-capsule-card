@@ -42,3 +42,8 @@ test("an unavailable to-do list cannot receive a completion", () => {
   list.state = "0";
   assert.equal(card._canTick, true);
 });
+
+test("what was ticked off by a title now shared stays so for the first one", () => {
+  const rows = ["a", "b"].map((key) => ({ id: key, title: "Same" }));
+  assert.deepEqual(mod.capsuleList(rows, Date.now(), new Set(["Same"])).map((row) => row.isOpened), [true, false]);
+});

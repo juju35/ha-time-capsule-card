@@ -121,7 +121,7 @@ capsules:
 |---|---|---|---|
 | `title` | both | `Time Capsule` | Title of the card |
 | `layout` | both | `vault` | `vault`, `timeline` or `memories` |
-| `todo_entity` | both | — | The to-do list that keeps what is opened. Without it, no **Open** button For duplicate labels, assign a unique `id` to each entry. The card uses it as the to-do item name. Without one, the key depends on the entry’s position. |
+| `todo_entity` | both | — | The to-do list that keeps what is opened. Without it, no **Open** button. For duplicate labels, assign a unique `id` to each entry. The card uses it as the to-do item name. Without one, the key depends on the entry’s position. |
 | `capsules` | both | — | **YAML only.** The capsules (see below) |
 | `illustration` | both | `true` | The illustrated header; `false` for a classic header with a round icon |
 | `animations` | both | `true` | A glint runs along the capsule while it waits, and its padlock rattles and shines once it can be opened. `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
