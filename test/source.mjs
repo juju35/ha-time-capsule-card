@@ -15,6 +15,7 @@ const window = {};
 const document = { addEventListener() {}, removeEventListener() {} };
 ${source}
 export {
+  capsuleList,
   capsuleStatus,
   normalizeConfig,
   capsuleScene,

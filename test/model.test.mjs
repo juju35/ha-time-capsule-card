@@ -19,3 +19,31 @@ test("computes countdown and ready/opened state", () => {
   assert.equal(opened.tone, "ok");
   assert.equal(normalizeConfig({ layout: "bad" }).layout, "vault");
 });
+
+test("a short capsule reaches 100 percent when ready", () => {
+  const cap = { sealed_at: "2027-01-02T10:00Z", open_at: "2027-01-02T16:00Z" };
+  assert.equal(capsuleStatus(cap, Date.parse(cap.open_at)).elapsedPct, 100);
+});
+
+test("matching labels keep separate to-do entries", () => {
+  const rows = ["a", "b"].map((key) => ({ id: key, title: "Same" }));
+  const done = new Set(["a"]);
+  const result = mod.capsuleList(rows, Date.now(), done);
+  assert.deepEqual(result.map((row) => row.todoKey), ["a", "b"]);
+  assert.deepEqual(result.map((row) => row.isOpened), [true, false]);
+});
+
+test("an unavailable to-do list cannot receive a completion", () => {
+  const card = Object.create(mod.TimeCapsuleCard.prototype);
+  card._config = { todo_entity: "todo.home" };
+  const list = { state: "unavailable" };
+  card._hass = { states: { "todo.home": list } };
+  assert.equal(card._canTick, false);
+  list.state = "0";
+  assert.equal(card._canTick, true);
+});
+
+test("what was ticked off by a title now shared stays so for the first one", () => {
+  const rows = ["a", "b"].map((key) => ({ id: key, title: "Same" }));
+  assert.deepEqual(mod.capsuleList(rows, Date.now(), new Set(["Same"])).map((row) => row.isOpened), [true, false]);
+});

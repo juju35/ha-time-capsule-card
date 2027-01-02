@@ -1,6 +1,6 @@
 {
   "name": "ha-time-capsule-card",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Home Assistant Lovelace card for sealing family photos and messages until a chosen date with countdown",
   "type": "module",
   "main": "dist/time-capsule-card.js",
