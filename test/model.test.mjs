@@ -32,3 +32,13 @@ test("matching labels keep separate to-do entries", () => {
   assert.deepEqual(result.map((row) => row.todoKey), ["a", "b"]);
   assert.deepEqual(result.map((row) => row.isOpened), [true, false]);
 });
+
+test("an unavailable to-do list cannot receive a completion", () => {
+  const card = Object.create(mod.TimeCapsuleCard.prototype);
+  card._config = { todo_entity: "todo.home" };
+  const list = { state: "unavailable" };
+  card._hass = { states: { "todo.home": list } };
+  assert.equal(card._canTick, false);
+  list.state = "0";
+  assert.equal(card._canTick, true);
+});
