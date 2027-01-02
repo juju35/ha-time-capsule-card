@@ -2,7 +2,7 @@ import { CardBase, esc } from "./base.js";
 import { DoneList } from "./done.js";
 import { TC_ICONS, capsuleScene, svgPath, zoomButton } from "./scene.js";
 import { TC_CSS } from "./styles.js";
-import { capsuleStatus, normalizeConfig } from "./model.js";
+import { capsuleList, normalizeConfig } from "./model.js";
 
 export class TimeCapsuleCard extends CardBase {
   static prefix = "tc";
@@ -72,7 +72,7 @@ export class TimeCapsuleCard extends CardBase {
     return `<div class="list">${items
       .map((c) => {
         const badge = c.isOpened ? this._t("opened") : c.ready ? this._t("ready") : this._left(c);
-        const action = c.ready && !c.isOpened && this._canTick ? `<button type="button" data-done="${esc(c.title)}">${esc(this._t("open_now"))}</button>` : "";
+        const action = c.ready && !c.isOpened && this._canTick ? `<button type="button" data-done="${esc(c.todoKey)}">${esc(this._t("open_now"))}</button>` : "";
         return `<div class="tile tone-${c.tone}">
           <div class="kv"><strong>${esc(c.title)}</strong><span class="sbadge">${esc(badge)}</span></div>
           <div class="kv" style="margin-top:4px"><span>${c.photos} ${esc(this._t("photos"))} · ${c.messages} ${esc(this._t("messages"))}</span>${action}</div>
@@ -112,7 +112,7 @@ export class TimeCapsuleCard extends CardBase {
     const hass = this._hass || { language: "en", states: {}, themes: { darkMode: false } };
     const dark = Boolean(hass.themes?.darkMode);
     const night = cfg.illustration_theme === "auto" ? dark : cfg.illustration_theme === "night";
-    const items = cfg.capsules.map((c) => capsuleStatus(c, Math.floor(Date.now() / 60_000) * 60_000, this._done.names()));
+    const items = capsuleList(cfg.capsules, Math.floor(Date.now() / 60_000) * 60_000, this._done.names());
     // The one the scene tells about: the next to open.
     const next = items.filter((c) => c.openAt && !c.isOpened).sort((a, b) => a.openAt - b.openAt)[0];
     const readyCount = items.filter((c) => c.ready && !c.isOpened).length;

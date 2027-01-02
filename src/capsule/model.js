@@ -9,16 +9,29 @@ const asDate = (v) => {
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
-export function capsuleStatus(cap, nowMs = Date.now(), unlockedSet = new Set()) {
+export function capsuleList(capsules, nowMs, unlockedSet) {
+  const counts = new Map();
+  for (const cap of capsules) {
+    const title = cap.title || "Time capsule";
+    counts.set(title, (counts.get(title) ?? 0) + 1);
+  }
+  return capsules.map((cap, index) => {
+    const title = cap.title || "Time capsule";
+    const todoKey = counts.get(title) > 1 ? String(cap.id || `capsule-${index}`) : title;
+    return capsuleStatus(cap, nowMs, unlockedSet, todoKey);
+  });
+}
+
+export function capsuleStatus(cap, nowMs = Date.now(), unlockedSet = new Set(), todoKey = cap.title || "Time capsule") {
   const sealedAt = asDate(cap.sealed_at);
   const openAt = asDate(cap.open_at);
   const title = cap.title || "Time capsule";
-  const id = cap.id || title;
-  const isOpened = Boolean(cap.opened || unlockedSet.has(id) || unlockedSet.has(title));
+  const id = cap.id || todoKey;
+  const isOpened = Boolean(cap.opened || unlockedSet.has(id) || unlockedSet.has(todoKey));
   // Without an opening date, a capsule has no countdown and stays sealed.
   const remainingMs = openAt ? Math.max(0, openAt - nowMs) : null;
   const ready = remainingMs === 0;
-  const totalMs = openAt && sealedAt ? Math.max(86400000, openAt - sealedAt) : null;
+  const totalMs = openAt && sealedAt ? Math.max(1, openAt - sealedAt) : null;
   const elapsedPct = totalMs ? Math.min(100, Math.max(0, Math.round(((nowMs - sealedAt) / totalMs) * 100))) : null;
   const days = remainingMs == null ? null : Math.floor(remainingMs / 86400000);
   const hours = remainingMs == null ? null : Math.floor((remainingMs % 86400000) / 3600000);
@@ -26,6 +39,7 @@ export function capsuleStatus(cap, nowMs = Date.now(), unlockedSet = new Set()) 
   return {
     id,
     title,
+    todoKey,
     sealedAt,
     openAt,
     photos: Number(cap.photos) || 0,

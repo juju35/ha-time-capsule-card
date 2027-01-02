@@ -34,6 +34,8 @@ export class DoneList {
   }
 
   stop() {
+    this._items = [];
+    this._busy.clear();
     this._current = null;
     this._entity = null;
     this._unsubscribe?.();
